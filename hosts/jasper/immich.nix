@@ -1,17 +1,23 @@
-{...}:{
+{...}:
+let
+  version = "3.4.1";
+in
+{
   imports = [
     ../../modules/nixos/docker-services
   ];
 
   virtualisation.arion.projects."immich".settings = {
     services."immich-server".service = {
-      image = "ghcr.io/immich-app/immich-server:release";
+      image = "ghcr.io/immich-app/immich-server:v${version}";
       restart = "unless-stopped";
       volumes = [
         "/data/media/immich/upload:/usr/src/app/upload"
         "/etc/localtime:/etc/localtime:ro"
       ];
       environment = {
+        # Preserve the media paths already stored in the database.
+        IMMICH_MEDIA_LOCATION = "/usr/src/app/upload";
         DB_HOSTNAME = "immich-postgres";
         DB_USERNAME = "postgres";
         DB_PASSWORD = "postgres";
@@ -23,7 +29,8 @@
     };
 
     services."immich-machine-learning".service = {
-      image = "ghcr.io/immich-app/immich-machine-learning:release";
+      image = "ghcr.io/immich-app/immich-machine-learning:v${version}";
+      environment.MACHINE_LEARNING_MODEL_REVISION = "v2";
       restart = "unless-stopped";
       volumes = [
         "/data/media/immich/model-cache:/cache"
@@ -40,10 +47,10 @@
       };
     };
 
+    services."immich-postgres".out.service.shm_size = "128mb";
     services."immich-postgres".service = {
-      image = "docker.io/tensorchord/pgvecto-rs:pg14-v0.3.0";
+      image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.3.0";
       restart = "unless-stopped";
-      user = "1003:1003";
       environment = {
         POSTGRES_PASSWORD = "postgres";
         POSTGRES_USER = "postgres";
