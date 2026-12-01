@@ -52,13 +52,21 @@ Summarize the useful findings, disagreements, and recommended next steps.
 
 ## Code review
 
-Ask each councilor for a score out of 10 for each goal. Count each full review
-pass as one round. A fresh review after fixes starts a new round: send the
-same councilors what you fixed, what you declined and why, and the change
+When reviewing iteratively with more than one councilor, run the initial rounds
+with only the highest-priority councilor in the selected council. Once that
+councilor is satisfied with every goal, run the remaining councilors on the
+same revision (no need to re-run the first). If they raise changes you apply,
+run the full selected council on subsequent rounds. This allows rapid initial
+improvement followed by high-quality completion.
+
+Ask each councilor for a score out of 10 for each goal. Count each reviewed
+revision as one round. A fresh review after fixes starts a new round: send the
+active councilors what you fixed, what you declined and why, and the change
 since the last round.
 
 Put the results in the final reply only. Give each goal its own table, with a
-row per councilor and a column per round.
+row per councilor and a column per round. Write `—` for rounds a councilor did
+not run, and `no score` if a councilor ran but gave no score. Do not invent one.
 
 ```markdown
 ## Council review
@@ -70,21 +78,19 @@ Rounds: 2
 | Councilor | Round 1 | Round 2 |
 | --- | --- | --- |
 | GPT-6.2 Astra | 8/10 | 10/10 |
-| Opus 5.5 | 7/10 | 9/10 |
-| Gemini 4 Neon | 7/10 | 9/10 |
+| Opus 5.5 | — | 9/10 |
+| Gemini 4 Neon | — | 9/10 |
 
 ### Keep the API stable
 
 | Councilor | Round 1 | Round 2 |
 | --- | --- | --- |
 | GPT-6.2 Astra | 8/10 | 9/10 |
-| Opus 5.5 | 6/10 | 9/10 |
-| Gemini 4 Neon | 7/10 | 8/10 |
+| Opus 5.5 | — | 9/10 |
+| Gemini 4 Neon | — | 8/10 |
 ```
 
 With a single goal, give one table under that goal's heading.
-
-If a councilor gives no score, write `no score`. Do not invent one.
 
 If you agree with their recommendations, make the changes and request a fresh
 review. Continue until all councilors are satisfied.
