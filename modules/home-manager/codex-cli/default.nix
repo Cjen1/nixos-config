@@ -9,12 +9,12 @@
 
 buildNpmPackage rec {
   pname = "codex-cli";
-  version = "0.169.0";
+  version = "0.174.0";
 
   src = ./.;
   nodejs = nodejs_22;
 
-  npmDepsHash = "sha256-M2gQJi2UIiWrIdzCTCBm9I9F4f4V0DWqU+IqDYfQrb0=";
+  npmDepsHash = "sha256-rXj/qYLqpWAo/m7C9i3e1kyRmLXeNhB6YNGXqf0A9As=";
 
   dontNpmBuild = true;
 

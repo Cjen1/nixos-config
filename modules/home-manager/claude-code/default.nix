@@ -16,12 +16,12 @@
 
 buildNpmPackage rec {
   pname = "claude-code";
-  version = "2.1.325";
+  version = "2.1.337";
 
   src = ./.;
   nodejs = nodejs_22;
 
-  npmDepsHash = "sha256-CBRxXQi5yYQeClGJ8u9udJ6282jwHRJTkQODaGX1s+A=";
+  npmDepsHash = "sha256-Pi0B1ZLxK/LT8YEU/6s9AlMT2YoPX9ErJ7tR1S5q0SA=";
 
   dontNpmBuild = true;
   dontStrip = true;
