@@ -1,4 +1,5 @@
-{config, ...}:{
+{ config, pkgs, ... }:
+{
   imports = [
     ../../modules/nixos/docker-services
   ];
@@ -46,6 +47,7 @@
         POSTGRES_PORT = "5432";
         REDIS_URL = "redis://audiomuse-redis:6379/0";
         AI_MODEL_PROVIDER = "NONE";
+        TOP_N_CLUSTERING_PLAYLIST = "3";
         CLAP_ENABLED = "true";
         TZ = "UTC";
       };
@@ -74,6 +76,7 @@
         POSTGRES_PORT = "5432";
         REDIS_URL = "redis://audiomuse-redis:6379/0";
         AI_MODEL_PROVIDER = "NONE";
+        TOP_N_CLUSTERING_PLAYLIST = "3";
         CLAP_ENABLED = "true";
         TZ = "UTC";
       };
@@ -84,5 +87,27 @@
       extra_hosts = ["host.docker.internal:host-gateway"];
       depends_on = ["audiomuse-redis" "audiomuse-postgres"];
     };
+  };
+
+  # AudioMuse's own AI naming only picks one word to put next to the genre and
+  # never sees the tracks, so name the playlists from outside instead.
+  systemd.services.audiomuse-name-playlists = {
+    description = "Name AudioMuse playlists with Claude";
+    after = [ "network-online.target" "navidrome.service" "arion-audiomuse-ai.service" ];
+    wants = [ "network-online.target" ];
+    # Claude Code comes from cjen1's profile, with its login.
+    path = [ config.virtualisation.docker.package pkgs.curl pkgs.jq "/home/cjen1/.nix-profile" ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = "cjen1";
+      TimeoutStartSec = "10min";
+      ExecStart = pkgs.lib.getExe (pkgs.writeShellApplication {
+        name = "audiomuse-name-playlists";
+        text = builtins.readFile ./audiomuse-name-playlists.sh;
+      });
+    };
+    # AudioMuse's own schedule (in its database, see /cron in its UI) is daily:
+    # analysis at 01:00 UTC, then clustering at 02:00 UTC.
+    startAt = "04:00";
   };
 }
