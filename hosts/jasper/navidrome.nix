@@ -37,6 +37,15 @@ in
       CacheFolder = "/data/navidrome/cache";
       PlaylistsPath = "/etc/navidrome/playlists";
       Scanner.Schedule = "@every 1h";
+      # Navidrome's default aliases, plus the name beets uses in m4a files.
+      Tags.remixer.Aliases = [
+        "tpe4"
+        "remixer"
+        "mixartist"
+        "----:com.apple.itunes:remixer"
+        "wm/modifiedby"
+        "remixers"
+      ];
       Plugins.AutoReload = true;
       Backup = {
         Path = "/data/navidrome/backups";
