@@ -130,6 +130,32 @@
 
   security.sudo.wheelNeedsPassword = false;
   programs.fish.enable = true;
+
+  # T3 downloads a generic Linux Chrome for its preview browser.
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      alsa-lib
+      at-spi2-atk
+      at-spi2-core
+      dbus
+      expat
+      glib
+      libgbm
+      libx11
+      libxcb
+      libxcomposite
+      libxdamage
+      libxext
+      libxfixes
+      libxkbcommon
+      libxrandr
+      nspr
+      nss
+      stdenv.cc.cc
+      systemd
+    ];
+  };
   users.users.cjen1 = {
     shell = pkgs.fish;
     isNormalUser = true;
