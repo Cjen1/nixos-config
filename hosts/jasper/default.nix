@@ -21,6 +21,7 @@
     ./dex.nix
     ./ps-todos.nix
     ./web-nightjar.nix
+    ./mqtt
   ];
 
   services.custom-tooling.automerge-server = {

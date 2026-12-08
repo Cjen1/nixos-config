@@ -18,4 +18,5 @@
     file = ./forgejo-runner-token.age;
     mode = "0400";
   };
+  age.secrets."mqtt-password".file = ./mqtt-password.age;
 }

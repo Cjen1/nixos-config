@@ -9,4 +9,5 @@ in {
   "dex-tailscale-client-secret.age".publicKeys = [ home-key jasper-host-key ];
   "cloudflare-caddy-dns-env.age".publicKeys = [ home-key jasper-host-key ];
   "forgejo-runner-token.age".publicKeys = [ home-key jasper-host-key ];
+  "mqtt-password.age".publicKeys = [ home-key jasper-host-key ];
 }
