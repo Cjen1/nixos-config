@@ -66,7 +66,7 @@
       config.nix.registry;
 
     settings = {
-      experimental-features = "nix-command flakes";
+      experimental-features = [ "nix-command" "flakes" ];
       auto-optimise-store = true;
     };
   };
@@ -81,6 +81,7 @@
   #boot.kernelPackages = pkgs.zfs.linuxPackages;
   services.zfs.autoScrub.enable = true;
   boot.zfs.extraPools = [ "tank" ];
+  boot.zfs.forceImportRoot = false; # root is ext4
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;

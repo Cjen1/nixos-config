@@ -60,7 +60,7 @@ in
 
   virtualisation.arion.projects."home-assistant".settings = {
     services."home-assistant".service = {
-      image = "ghcr.io/home-assistant/home-assistant:2026.8.2";
+      image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
       restart = "unless-stopped";
       network_mode = "host";
       capabilities = {
