@@ -1,6 +1,6 @@
 # HTML reports
 
-- When producing an HTML report, link to the files and specific lines it references wherever that helps the reader jump to the source. Use the `vscode://vscode-remote/...` form from the host instructions.
+- When producing an HTML report, link to the files and specific lines it references wherever that helps the reader jump to the source. Use the vscode skill for editor links.
 - Also include a link to open the relevant workspace.
 
 # Code style

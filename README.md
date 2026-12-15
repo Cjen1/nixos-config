@@ -27,6 +27,13 @@ nix build ./hosts/msft#homeConfigurations.cjen1-msft.activationPackage
 home-manager switch --flake ./hosts/msft
 ```
 
+MSFT Home Manager installs Review Runes (`semantic-views`, `review-staging`
+and the `sem-review` skill) from one locked Git input. Each host needs read
+access to `cjen1-msft/review-runes`. Bump with
+`nix flake update review-runes --flake ./hosts/msft`, switch locally, then
+publish the lock change and run `msft-fleet-update`. If VS Code Server isn't
+installed yet, connect once and run `install-review-runes` on that host.
+
 ## Shared Lean packages
 
 MSFT Home Manager installs Lean 4.35.0 and roots one mathlib 4.35.0 package,
@@ -151,6 +158,13 @@ select aliases:
 msft-fleet-update
 msft-fleet-update cs1 server1
 ```
+
+For a full rollout from a clean, published checkout on WSL, run
+`bash hosts/msft/deploy-and-restart.sh`. A dedicated tmux session switches
+WSL Home Manager, updates the fleet, then restarts and checks each `copilotd`,
+WSL last. Active turns may be interrupted. Desktop must be running to relaunch
+the WSL daemon. The worker survives the daemon restart, not a WSL shutdown.
+Follow `~/.local/state/msft-deploy/deploy.log` through `deploy exit=0`.
 
 Update assumes bootstrap is complete: it never installs Nix or clones a missing
 checkout. It fast-forwards and activates `origin/main` with the same checkout

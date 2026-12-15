@@ -53,11 +53,28 @@
         "type": "github"
       }
     },
+    "review-runes": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797353153,
+        "narHash": "sha256-lb+L4/YC8IE5+UCYAOFGzJkh1i60fG7VIG9OD7TfMto=",
+        "ref": "refs/heads/main",
+        "rev": "147e32b0c0f76499f9544264bede4d76e4afaef4",
+        "revCount": 8,
+        "type": "git",
+        "url": "https://github.com/cjen1-msft/review-runes.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://github.com/cjen1-msft/review-runes.git"
+      }
+    },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
         "lean-nixpkgs": "lean-nixpkgs",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "review-runes": "review-runes"
       }
     }
   },

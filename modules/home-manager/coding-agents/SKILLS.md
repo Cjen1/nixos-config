@@ -5,6 +5,8 @@ enabled Copilot, Codex, OpenCode, and Claude Code skill directories through
 [`install-skills.nix`](./install-skills.nix). These are editable snapshots, not
 automatically updated plugins. Apply Home Manager to deploy a source update.
 
+`machine-friendly-builds` lives under `hosts/msft/` and is installed only on WSL.
+
 Codex loads these skills through per-skill directory symlinks in
 `~/.agents/skills` (its scanner skips symlinked `SKILL.md` files), preserving other skill
 directories there. Copilot uses `~/.copilot/skills` and OpenCode uses

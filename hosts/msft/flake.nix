@@ -9,6 +9,11 @@
 
     # Shared nixpkgs revision for Lean projects; see modules/home-manager/lean.nix.
     lean-nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
+    review-runes = {
+      url = "git+https://github.com/cjen1-msft/review-runes.git";
+      flake = false;
+    };
   };
 
   outputs =
@@ -16,6 +21,7 @@
       nixpkgs,
       home-manager,
       lean-nixpkgs,
+      review-runes,
       ...
     }:
     let
@@ -28,6 +34,7 @@
           };
           modules = [
             ./home.nix
+            (import ./review-runes.nix review-runes)
           ];
         };
     in
@@ -39,6 +46,9 @@
         remote = homeConfiguration {
           isRemote = true;
         };
-      };
+      } // nixpkgs.lib.mapAttrs' (alias: _: nixpkgs.lib.nameValuePair "remote-${alias}" (homeConfiguration {
+        isRemote = true;
+        fleetAlias = alias;
+      })) (import ./fleet-registry.nix);
     };
 }

@@ -44,7 +44,7 @@ for alias in "${aliases[@]}"; do
     -o ConnectTimeout=30 \
     -o ServerAliveInterval=30 \
     -o ServerAliveCountMax=3 \
-    "$alias" 'bash -s -- https://github.com/Cjen1/nixos-config.git /root/nixos-config update' \
+    "$alias" "bash -s -- https://github.com/Cjen1/nixos-config.git /root/nixos-config update $alias" \
     < "${MSFT_BOOTSTRAP_SCRIPT:?MSFT_BOOTSTRAP_SCRIPT must point to the remote deployment script}" &&
     sync-msft-remote-env "$alias"; then
     echo "Updated $alias"

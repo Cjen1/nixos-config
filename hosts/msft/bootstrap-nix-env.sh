@@ -73,7 +73,7 @@ stage="building remote Home Manager"
 cd "$repo_dir"
 activation="$(
   nix --extra-experimental-features 'nix-command flakes' build \
-    ./hosts/msft#homeConfigurations.remote.activationPackage \
+    "./hosts/msft#homeConfigurations.remote${4:+-$4}.activationPackage" \
     --no-link --no-write-lock-file --print-out-paths \
     --max-jobs "$(( ($(nproc) + 1) >> 1 ))" \
     --cores "$(( ($(nproc) + 1) >> 1 ))"

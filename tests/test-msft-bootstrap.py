@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 
@@ -34,6 +35,36 @@ class BootstrapTests(unittest.TestCase):
         path.write_text(f"#!{sys.executable}\n" + body)
         path.chmod(0o755)
         return path
+
+    def test_detached_rollout(self):
+        host = self.root / "hosts/msft"
+        host.mkdir(parents=True)
+        deploy = host / "deploy-and-restart.sh"
+        shutil.copyfile(os.environ["deploySource"], deploy)
+        (host / "restart-copilotd.py").write_text("print('local restart')\n")
+        self.env["TMUX_TMPDIR"] = str(self.root)
+        self.executable("git", "import sys\nprint('rev') if sys.argv[1] != 'status' else None\n")
+        self.executable("nix", f"print({os.environ['fleetFile']!r})\n")
+        self.executable("home-manager", "import time\ntime.sleep(0.3)\n")
+        self.executable("ssh", "import sys\nprint('remote restart', sys.argv[-2])\n")
+        (self.home / ".nix-profile").mkdir()
+        (self.home / ".nix-profile/bin").symlink_to(self.bin)
+        log = self.home / ".local/state/msft-deploy/deploy.log"
+        for status in (0, 7):
+            self.executable("msft-fleet-update", f"raise SystemExit({status})\n")
+            if log.exists():
+                log.unlink()
+            subprocess.run(["bash", deploy], env=self.env, check=True, capture_output=True)
+            for _ in range(100):
+                if log.exists() and "deploy exit=" in log.read_text():
+                    break
+                time.sleep(0.05)
+            output = log.read_text()
+            self.assertIn(f"deploy exit={status}", output)
+            if status:
+                self.assertNotIn("restart", output)
+            else:
+                self.assertRegex(output, r"(?s)remote restart cs2.*local restart")
 
     def test_transport(self):
         call = self.root / "ssh.json"
@@ -62,7 +93,7 @@ class BootstrapTests(unittest.TestCase):
                 "-T", "-o", "BatchMode=yes", "-o", "ConnectionAttempts=1",
                 "-o", "ConnectTimeout=30", "-o", "ServerAliveInterval=30",
                 "-o", "ServerAliveCountMax=3", alias,
-                "bash -s -- https://github.com/Cjen1/nixos-config.git /root/nixos-config",
+                f"bash -s -- https://github.com/Cjen1/nixos-config.git /root/nixos-config bootstrap {alias}",
             ])
             self.assertEqual(invocation["prompt"], "1")
             self.assertEqual(
@@ -229,7 +260,7 @@ class BootstrapTests(unittest.TestCase):
 
     def run_remote(self, status=0, message=None, operation="bootstrap"):
         result = subprocess.run(
-            ["bash", os.environ["remoteBootstrap"], str(self.origin), str(self.checkout), operation],
+            ["bash", os.environ["remoteBootstrap"], str(self.origin), str(self.checkout), operation, "cs2"],
             env=self.env, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, status, result.stdout + result.stderr)
@@ -253,7 +284,7 @@ class BootstrapTests(unittest.TestCase):
         args = json.loads((self.root / "nix.json").read_text())
         self.assertEqual(args[:4], [
             "--extra-experimental-features", "nix-command flakes", "build",
-            "./hosts/msft#homeConfigurations.remote.activationPackage",
+            "./hosts/msft#homeConfigurations.remote-cs2.activationPackage",
         ])
         self.assertIn("--no-write-lock-file", args)
 
@@ -431,7 +462,7 @@ class BootstrapTests(unittest.TestCase):
                 "-o", "ServerAliveCountMax=3",
             ])
             self.assertEqual(invocation["args"][-1],
-                "bash -s -- https://github.com/Cjen1/nixos-config.git /root/nixos-config update")
+                f"bash -s -- https://github.com/Cjen1/nixos-config.git /root/nixos-config update {invocation['args'][-2]}")
         call.unlink()
         self.env["FAIL_ALIAS"] = "cs1"
         result = run("cs1", "cs2")

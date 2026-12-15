@@ -24,10 +24,7 @@ Do not just one-shot the entire report.
 
 - Linking code
   - use a commit ref to the file on github.
-  - use a `vscode://` path
-    - On WSL this requires `wslpath -w /path/to/file` to resolve correctly
-    - If the target is a dir it will open a new workspace
-    - If the target is a file it will open in _a_ workspace.
+  - use the vscode skill's URI as the link's `href`.
 
 # Getting the report to the user
 

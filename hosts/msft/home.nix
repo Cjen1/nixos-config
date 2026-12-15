@@ -3,9 +3,12 @@
   isRemote,
   lib,
   pkgs,
+  specialArgs,
   ...
 }:
 let
+  machine = specialArgs.fleetAlias or null;
+  codespace = if machine == null then null else config.msft.fleet.${machine}.codespace;
   dbusSessionConfig = pkgs.runCommand "dbus-session.conf" { } ''
     substitute ${pkgs.dbus}/share/dbus-1/session.conf "$out" \
       --replace-fail \
@@ -26,7 +29,16 @@ in
     ../../modules/home-manager/coding-agents/opencode.nix
     ../../modules/home-manager/coding-agents/codex.nix
     ../../modules/home-manager/coding-agents/copilot.nix
-  ];
+  ] ++ lib.optional (!isRemote) {
+    home.file = lib.genAttrs [
+      ".agents/skills/machine-friendly-builds"
+      ".copilot/skills/machine-friendly-builds"
+      ".config/opencode/skills/machine-friendly-builds"
+    ] (path: {
+      source = ./machine-friendly-builds;
+      recursive = !(lib.hasPrefix ".agents/" path);
+    });
+  };
 
   nixpkgs.config = {
     allowUnfree = true;
@@ -153,24 +165,23 @@ in
       ''
         # Host machine
 
-        - This is a remote Azure Linux 3 devcontainer reached over SSH. Nix is installed without an init service.
-        - Use `nix shell nixpkgs#<tool>` or `nix run` for one-off tools rather than installing them globally.
-        - Do not assume that WSL, `explorer.exe`, `wslpath`, or a local Windows browser is available.
-        - The repository is at `/root/nixos-config`.
-        - For editor links, use the SSH alias from the active connection; do not assume a fixed hostname or IP.
-        - To view an HTML report on the host, use the html-report skill: serve only its report directory on loopback, with the HTTP server and `msft-report-forward <app-port>` in dedicated report-specific tmux sessions, not tool-owned background commands. The helper prints a host-browser URL with an automatically allocated port; append the report's relative path and give that URL to the user.
-        - Update reports in place at their existing file path and URL, so browser reloads show edits. Reuse healthy servers/tunnels and preserve their session names, ports and logs. Do not kill processes or restart serving for content changes, overwrite another report's state, or stop serving at the end of an agent turn.
-        - The forwarding helper automatically retries failed connections every five seconds, reloads relay credentials, and restores the same URL. Leave it running during outages; do not start duplicate helpers, overwrite relay credentials or wrap it in a retry loop. Tmux does not survive a machine restart: restore only missing processes and verify the URL; a restarted helper may allocate a new one.
-        - Stop only this report's serving sessions when the user explicitly asks. Multiple helpers can run concurrently. If the relay is unavailable, report the error; do not make the report public.
+        | Field | Value |
+        | --- | --- |
+        | Machine | ${if machine == null then "Remote" else machine} |
+        ${if codespace != null then "| Codespace | ${codespace} |" else "| Connection | SSH |"}
+        | Nix | No init service |
+        | Configuration | /root/nixos-config |
+        | Report relay | msft-report-forward |
       ''
     else
       ''
         # Host machine
 
-        - This is an Azure Linux 3 machine with nix installed. Reach for a `nix shell nixpkgs#<tool>` or `nix run` for one-off tools rather than installing them globally.
-        - To open a generated HTML document in the Windows browser, convert its path first: `explorer.exe "$(wslpath -w file.html)"`. A bare WSL path won't resolve.
-        - To make a file clickable from HTML or a browser into the editor, use `vscode://vscode-remote/wsl+AzureLinux3.0/<absolute-path>:<line>:<col>`. There is no `file/` segment in the WSL remote form. It opens the file at that line in the most recently active VS Code window, launching one if none is open. `vscode://file/...` and `vscodium://` do not work here.
-        - Link to this workspace with `<a href="vscode://vscode-remote/wsl+AzureLinux3.0/home/cjen1-msft/">workspace</a>`.
+        | Field | Value |
+        | --- | --- |
+        | Machine | WSL |
+        | WSL distro | AzureLinux3.0 |
+        | Configuration | ${config.home.homeDirectory}/nixos-config |
       '';
 
   xdg.configFile."msft/copilotd-env.sh" = lib.mkIf isRemote {

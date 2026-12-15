@@ -47,6 +47,7 @@ let
       inherit pkgs;
       extraSpecialArgs = {
         inherit isRemote;
+        fleetAlias = if isRemote then "cs2" else null;
         leanNixpkgs = flake.inputs.lean-nixpkgs;
       };
       modules = [
@@ -59,8 +60,14 @@ let
 in
 assert fullLocal.home.activationPackage.drvPath != "";
 assert fullRemote.home.activationPackage.drvPath != "";
+assert lib.all (dir:
+  let path = "${dir}/machine-friendly-builds";
+  in builtins.hasAttr path fullLocal.home.file && !(builtins.hasAttr path fullRemote.home.file)
+) [ ".agents/skills" ".copilot/skills" ".config/opencode/skills" ];
 assert lib.any (package: package.name == "msft-report-forward") fullRemote.home.packages;
 assert lib.hasInfix "msft-report-forward" fullRemote.codingAgents.copilot.instructionsSlug;
+assert lib.hasInfix "| Machine | cs2 |\n| Codespace | second-codespace |" fullRemote.codingAgents.copilot.instructionsSlug;
+assert lib.hasInfix "| WSL distro | AzureLinux3.0 |" fullLocal.codingAgents.copilot.instructionsSlug;
 assert lib.hasInfix "magical-unicorn-workspace) printf '%s\\n' cs1" fullRemote.xdg.configFile."msft/copilotd-env.sh".text;
 assert lib.hasInfix "second-codespace) printf '%s\\n' cs2" fullRemote.xdg.configFile."msft/copilotd-env.sh".text;
 assert !(remote.home.sessionVariables ? MSFT_FLEET_FILE);
@@ -116,6 +123,7 @@ pkgs.runCommand "test-msft-fleet"
       pkgs.jq
       pkgs.git
       pkgs.shellcheck
+      pkgs.tmux
       pkgs.util-linux
     ];
     inherit
@@ -133,6 +141,7 @@ pkgs.runCommand "test-msft-fleet"
     );
     bootstrapSource = ../hosts/msft/bootstrap-remote.sh;
     updateSource = ../hosts/msft/update-remote.sh;
+    deploySource = ../hosts/msft/deploy-and-restart.sh;
     syncEnvSource = ../hosts/msft/sync-remote-env.sh;
     remoteBootstrap = ../hosts/msft/bootstrap-nix-env.sh;
     startupPatcher = ../hosts/msft/patch-copilotd-startup.py;
@@ -146,7 +155,7 @@ pkgs.runCommand "test-msft-fleet"
   }
   ''
     shellcheck -e SC1091 ${../hosts/msft/bootstrap-nix-env.sh}
-    shellcheck ${../hosts/msft/setup-report-relay.sh} ${../hosts/msft/codespace-keepalive.sh}
+    shellcheck ${../hosts/msft/setup-report-relay.sh} ${../hosts/msft/codespace-keepalive.sh} "$deploySource"
     python3 ${./test-msft-fleet.py}
     python3 ${./test-msft-bootstrap.py}
     python3 ${./test-copilotd-startup.py}
