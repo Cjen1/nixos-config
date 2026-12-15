@@ -16,13 +16,13 @@ Councilors are listed in priority order.
 
 | Priority | Councilor | `model` | `reasoning_effort` |
 | --- | --- | --- | --- |
-| 1 | GPT-6.2 Astra | `gpt-6.2-astra` | `xhigh` |
+| 1 | GPT-6.3 Astra | `gpt-6.3-astra` | `xhigh` |
 | 2 | Opus 5.5 | `claude-opus-5.5` | `xhigh` |
 | 3 | Gemini 4 Neon | `gemini-4-neon` | `high` |
 | 4 | MAI Code 2 | `mai-code-2` | `xhigh` |
 
 A number after "council" sets its size: use that many councilors, taken from
-the top of the list. "Council 1" is GPT-6.2 Astra alone; "council 3" is GPT-6.2
+the top of the list. "Council 1" is GPT-6.3 Astra alone; "council 3" is GPT-6.3
 Astra, Opus 5.5, and Gemini 4 Neon. "Council all", a number of 4 or more, or
 no number uses every councilor.
 
@@ -77,7 +77,7 @@ Rounds: 2
 
 | Councilor | Round 1 | Round 2 |
 | --- | --- | --- |
-| GPT-6.2 Astra | 8/10 | 10/10 |
+| GPT-6.3 Astra | 8/10 | 10/10 |
 | Opus 5.5 | — | 9/10 |
 | Gemini 4 Neon | — | 9/10 |
 
@@ -85,7 +85,7 @@ Rounds: 2
 
 | Councilor | Round 1 | Round 2 |
 | --- | --- | --- |
-| GPT-6.2 Astra | 8/10 | 9/10 |
+| GPT-6.3 Astra | 8/10 | 9/10 |
 | Opus 5.5 | — | 9/10 |
 | Gemini 4 Neon | — | 8/10 |
 ```

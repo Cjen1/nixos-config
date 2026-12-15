@@ -18,12 +18,12 @@
 
 buildNpmPackage rec {
   pname = "github-copilot-cli";
-  version = "1.0.103";
+  version = "1.0.108";
 
   src = ./.;
   nodejs = nodejs_22;
 
-  npmDepsHash = "sha256-tTXQT9+8SWaTRIPKxJg0kDpg9T18Xo9ifqQ/BcVtn4k=";
+  npmDepsHash = "sha256-sVujkCuw8w4lSkzIqvPXTj9dnACEqiNPPATv4eE3/Qs=";
 
   dontNpmBuild = true;
 
