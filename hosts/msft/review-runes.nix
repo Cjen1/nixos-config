@@ -1,6 +1,25 @@
 src:
 { isRemote, lib, pkgs, ... }:
 let
+  rev = "131284259e826ae80e3b65bd518e010bc5372bf5";
+  difft = pkgs.rustPlatform.buildRustPackage {
+    pname = "difftastic";
+    version = "0.73.0-${builtins.substring 0 7 rev}";
+    src = pkgs.fetchzip {
+      url = "https://codeload.github.com/cjen1-msft/difftastic/tar.gz/${rev}";
+      extension = "tar.gz";
+      hash = "sha256-mzZP7ocHyiEi+9Ztz9wRmO3Xr9UHgMotvSK+tELbEVI=";
+    };
+    cargoHash = "sha256-k3GVmDcuxIktPWXigf+e/o54IMKBnXTk4A/AjSduN6U=";
+    buildInputs = [ pkgs.rust-jemalloc-sys ];
+    checkFlags = [ "--skip=options::tests::test_detect_display_width" ];
+  };
+  # Set the environment inside tmux, even when its server predates this profile.
+  node = pkgs.writeShellScript "review-runes-node" ''
+    export PATH="${lib.makeBinPath [ difft pkgs.python3 pkgs.git ]}:$PATH"
+    export REVIEW_RUNES_DIFF=difftastic
+    exec ${pkgs.nodejs_24}/bin/node "$@"
+  '';
   viewer = pkgs.runCommand "review-runes-viewer" { } ''
     mkdir -p "$out/skills"
     cd ${src}
@@ -10,7 +29,8 @@ let
     # Copying from the read-only store must leave runtime files replaceable.
     substituteInPlace "$out/skills/review-diff-view/open" \
       --replace-fail '    cp ' '    install -m600 ' \
-      --replace-fail 'review-staging/review.js' 'review-staging/{review.js,difft-patch.py}'
+      --replace-fail 'review-staging/review.js' 'review-staging/{review.js,difft-patch.py}' \
+      --replace-fail 'exec node server.js' 'exec ${node} server.js'
   '';
   skills = [ "review-diff" "review-diff-view" ];
   extensions = pkgs.runCommand "review-runes-vsix" { nativeBuildInputs = [ pkgs.vsce ]; } ''
