@@ -20,8 +20,14 @@ def main():
     for session in sorted(Path(sys.argv[1]).glob("session-*")):
         try:
             owner = json.loads((session / "owner.json").read_text())
+            if not (isinstance(owner, dict) and type(owner.get("pid")) is int
+                    and isinstance(owner.get("start"), str)):
+                raise ValueError("invalid owner metadata")
             key = (session / "identity.pub").read_text().strip()
         except FileNotFoundError:
+            continue
+        except ValueError as error:
+            print(f"Skipping {session.name}: {error}", file=sys.stderr)
             continue
         if process_identity(owner["pid"]) == owner["start"]:
             print(f'restrict,port-forwarding,permitlisten="127.0.0.1:*" {key}')

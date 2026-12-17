@@ -30,6 +30,23 @@ def free_port():
 
 
 class SessionTests(unittest.TestCase):
+    def test_invalid_owners_do_not_block_live_sessions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            start = Path("/proc/self/stat").read_text().rsplit(")", 1)[1].split()[19]
+            live = json.dumps({"pid": os.getpid(), "start": start})
+            for index, record in enumerate(["", "{}", "null", '{"pid":1,"start":null}', live]):
+                session = root / f"session-{index}"
+                session.mkdir()
+                (session / "owner.json").write_text(record)
+                (session / "identity.pub").write_text(f"fixture-{index}")
+            result = subprocess.run(
+                [sys.executable, str(Path(os.environ["relayScripts"]) / "authorize.py"), directory],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, 'restrict,port-forwarding,permitlisten="127.0.0.1:*" fixture-4\n')
+
     def test_fresh_keys_cleanup_and_exit_status(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
