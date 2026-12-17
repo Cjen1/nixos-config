@@ -1,14 +1,14 @@
 src:
 { isRemote, lib, pkgs, ... }:
 let
-  rev = "131284259e826ae80e3b65bd518e010bc5372bf5";
+  rev = "c12db334d66db1e728c22a8a44b4a5aa23a44ea8";
   difft = pkgs.rustPlatform.buildRustPackage {
     pname = "difftastic";
     version = "0.73.0-${builtins.substring 0 7 rev}";
     src = pkgs.fetchzip {
       url = "https://codeload.github.com/cjen1-msft/difftastic/tar.gz/${rev}";
       extension = "tar.gz";
-      hash = "sha256-mzZP7ocHyiEi+9Ztz9wRmO3Xr9UHgMotvSK+tELbEVI=";
+      hash = "sha256-h8qS2xKoiBRQjRznqTxpENYH7Ge3wuiuPh6taiC1sCo=";
     };
     cargoHash = "sha256-k3GVmDcuxIktPWXigf+e/o54IMKBnXTk4A/AjSduN6U=";
     buildInputs = [ pkgs.rust-jemalloc-sys ];
