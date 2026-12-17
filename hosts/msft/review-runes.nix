@@ -1,6 +1,17 @@
 src:
 { isRemote, lib, pkgs, ... }:
 let
+  viewer = pkgs.runCommand "review-runes-viewer" { } ''
+    mkdir -p "$out/skills"
+    cd ${src}
+    cp -r skills/review-diff{,-view} "$out/skills/"
+    chmod u+w "$out/skills/review-diff-view"
+    ln -s "$PWD"/{review-view,review-staging,semantic-views} "$out/"
+    # Copying from the read-only store must leave runtime files replaceable.
+    substituteInPlace "$out/skills/review-diff-view/open" \
+      --replace-fail '    cp ' '    install -m600 '
+  '';
+  skills = [ "review-diff" "review-diff-view" ];
   extensions = pkgs.runCommand "review-runes-vsix" { nativeBuildInputs = [ pkgs.vsce ]; } ''
     export HOME="$TMPDIR"
     mkdir "$out"
@@ -35,12 +46,11 @@ let
   };
 in
 {
-  home.file = lib.genAttrs [
-    ".copilot/skills/sem-review"
-    ".agents/skills/sem-review"
-    ".config/opencode/skills/sem-review"
-  ] (_: { source = "${src}/skills/sem-review"; });
-  home.packages = [ installer ];
+  home.file = lib.genAttrs (lib.concatMap
+    (dir: map (skill: "${dir}/skills/${skill}") skills)
+    [ ".copilot" ".agents" ".config/opencode" ]
+  ) (name: { source = "${viewer}/skills/${baseNameOf name}"; });
+  home.packages = [ installer ] ++ (with pkgs; [ nodejs_24 curl util-linux coreutils ]);
   home.activation.installReviewRunes = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run ${installer}/bin/install-review-runes
   '';

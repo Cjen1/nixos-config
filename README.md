@@ -27,8 +27,13 @@ nix build ./hosts/msft#homeConfigurations.cjen1-msft.activationPackage
 home-manager switch --flake ./hosts/msft
 ```
 
-MSFT Home Manager installs Review Runes (`semantic-views`, `review-staging`
-and the `sem-review` skill) from one locked Git input. Each host needs read
+MSFT Home Manager installs `/review-diff`, `/review-diff-view` and the VS Code
+extensions (`semantic-views`, `review-staging`) from one locked Review Runes
+Git input. The launcher
+installs npm dependencies on first use under `$XDG_STATE_HOME/review-runes`
+(default `~/.local/state/review-runes`).
+
+Each host needs read
 access to `cjen1-msft/review-runes`. Bump with
 `nix flake update review-runes --flake ./hosts/msft`, switch locally, then
 publish the lock change and run `msft-fleet-update`. If VS Code Server isn't
