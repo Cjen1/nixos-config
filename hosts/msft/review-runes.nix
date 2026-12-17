@@ -9,7 +9,8 @@ let
     ln -s "$PWD"/{review-view,review-staging,semantic-views} "$out/"
     # Copying from the read-only store must leave runtime files replaceable.
     substituteInPlace "$out/skills/review-diff-view/open" \
-      --replace-fail '    cp ' '    install -m600 '
+      --replace-fail '    cp ' '    install -m600 ' \
+      --replace-fail 'review-staging/review.js' 'review-staging/{review.js,difft-patch.py}'
   '';
   skills = [ "review-diff" "review-diff-view" ];
   extensions = pkgs.runCommand "review-runes-vsix" { nativeBuildInputs = [ pkgs.vsce ]; } ''
