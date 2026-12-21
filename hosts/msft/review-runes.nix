@@ -23,16 +23,15 @@ let
   viewer = pkgs.runCommand "review-runes-viewer" { } ''
     mkdir -p "$out/skills"
     cd ${src}
-    cp -r skills/review-diff{,-view} "$out/skills/"
-    chmod u+w "$out/skills/review-diff-view"
+    cp -r skills/explain-code{,-view} "$out/skills/"
+    chmod u+w "$out/skills/explain-code-view"
     ln -s "$PWD"/{review-view,review-staging,semantic-views} "$out/"
     # Copying from the read-only store must leave runtime files replaceable.
-    substituteInPlace "$out/skills/review-diff-view/open" \
+    substituteInPlace "$out/skills/explain-code-view/open" \
       --replace-fail '    cp ' '    install -m600 ' \
       --replace-fail 'review-staging/review.js' 'review-staging/{review.js,difft-patch.py}' \
       --replace-fail 'exec node server.js' 'exec ${node} server.js'
   '';
-  skills = [ "review-diff" "review-diff-view" ];
   extensions = pkgs.runCommand "review-runes-vsix" { nativeBuildInputs = [ pkgs.vsce ]; } ''
     export HOME="$TMPDIR"
     mkdir "$out"
@@ -68,7 +67,7 @@ let
 in
 {
   home.file = lib.genAttrs (lib.concatMap
-    (dir: map (skill: "${dir}/skills/${skill}") skills)
+    (dir: map (skill: "${dir}/skills/${skill}") [ "explain-code" "explain-code-view" ])
     [ ".copilot" ".agents" ".config/opencode" ]
   ) (name: { source = "${viewer}/skills/${baseNameOf name}"; });
   home.packages = [ installer ] ++ (with pkgs; [ nodejs_24 curl util-linux coreutils ]);

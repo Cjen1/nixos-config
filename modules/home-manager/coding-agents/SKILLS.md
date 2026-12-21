@@ -48,7 +48,7 @@ claims. Upstream license notices are in [`copilot-skills/LICENSE`](./copilot-ski
 
 ## Local adaptations to preserve
 
-- Keep skills model-invokable. For `blast-radius`, `handoff`, and `explain-diff`,
+- Keep skills model-invokable. For `blast-radius` and `handoff`,
   use descriptions beginning "Use when the user asks to" rather than manual-only
   invocation constraints, including in Codex metadata.
 - Use Copilot's `task` arguments, available-tool discovery, and Copilot Spaces

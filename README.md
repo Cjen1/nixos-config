@@ -27,8 +27,9 @@ nix build ./hosts/msft#homeConfigurations.cjen1-msft.activationPackage
 home-manager switch --flake ./hosts/msft
 ```
 
-MSFT Home Manager installs `/review-diff`, `/review-diff-view` and the VS Code
-extensions (`semantic-views`, `review-staging`) from one locked Review Runes
+MSFT Home Manager installs `/explain-code` for guided explanations and
+`/explain-code-view` for opening and using the viewer. The viewer and VS Code
+extensions (`semantic-views`, `review-staging`) share one locked Review Runes
 Git input. The launcher installs npm dependencies on first use under
 `$XDG_STATE_HOME/review-runes` (default `~/.local/state/review-runes`).
 New viewer processes use the pinned `cjen1-msft/difftastic` affine-gap fork
