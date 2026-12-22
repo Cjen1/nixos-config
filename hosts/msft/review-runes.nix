@@ -1,14 +1,14 @@
 src:
 { isRemote, lib, pkgs, ... }:
 let
-  rev = "c12db334d66db1e728c22a8a44b4a5aa23a44ea8";
+  rev = "2e2b9e61dc66294b232dd014e97655745d76ccaf";
   difft = pkgs.rustPlatform.buildRustPackage {
     pname = "difftastic";
     version = "0.73.0-${builtins.substring 0 7 rev}";
     src = pkgs.fetchzip {
       url = "https://codeload.github.com/cjen1-msft/difftastic/tar.gz/${rev}";
       extension = "tar.gz";
-      hash = "sha256-h8qS2xKoiBRQjRznqTxpENYH7Ge3wuiuPh6taiC1sCo=";
+      hash = "sha256-eDSfFcC+sHD6PT12uyOMRmaK8XHgjRLoKM4AeA/NrT8=";
     };
     cargoHash = "sha256-k3GVmDcuxIktPWXigf+e/o54IMKBnXTk4A/AjSduN6U=";
     buildInputs = [ pkgs.rust-jemalloc-sys ];
@@ -29,7 +29,6 @@ let
     # Copying from the read-only store must leave runtime files replaceable.
     substituteInPlace "$out/skills/explain-code-view/open" \
       --replace-fail '    cp ' '    install -m600 ' \
-      --replace-fail 'review-staging/review.js' 'review-staging/{review.js,difft-patch.py}' \
       --replace-fail 'exec node server.js' 'exec ${node} server.js'
   '';
   extensions = pkgs.runCommand "review-runes-vsix" { nativeBuildInputs = [ pkgs.vsce ]; } ''
