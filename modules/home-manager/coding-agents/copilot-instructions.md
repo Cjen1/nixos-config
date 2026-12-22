@@ -1,11 +1,5 @@
-# HTML reports
-
-- When producing an HTML report, link to the files and specific lines it references wherever that helps the reader jump to the source. Use the vscode skill for editor links.
-- Also include a link to open the relevant workspace.
-
 # Code style
 
-- Follow YAGNI. Build what the current task needs, not what it might need later, but highlight substantial tradeoffs.
 - Keep temporary build artifacts (Lake `.lake`, Cargo `target`, Nix `result`, etc.) under `/tmp` or similar, outside the worktree. Use native output settings; do not symlink them back into the repo. If such artifacts already exist in the worktree, migrate them outside it and update the build configuration accordingly.
 - Use variable shadowing to make sequential transformations read imperatively in functional code, e.g. `let foo = foo + 1 in foo`, when it improves clarity.
 
@@ -22,10 +16,9 @@ Intelligence is how hard a problem you can hand the model unsupervised. Taste co
 
 | model           | cost | intelligence | taste | notes |
 | --------------- | ---- | ------------ | ----- | ----- |
-| gpt-6.1-terra   | 0    | 5/10         | 5/10  |       |
 | gpt-6.2-sol     | 3    | 7/10         | 6/10  |       |
 | gpt-6.3-astra   | 7    | 10/10        | 8/10  |       |
-| opus-5.5        | 10   | 10/10        | 9/10  |       |
+| opus-5.6        | 10   | 10/10        | 9/10  |       |
 
 - Use models from this table by default. If the user explicitly requests another model, you may use it.
 

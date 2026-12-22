@@ -171,7 +171,7 @@ in
         ${if codespace != null then "| Codespace | ${codespace} |" else "| Connection | SSH |"}
         | Nix | No init service |
         | Configuration | /root/nixos-config |
-        | Report relay | msft-report-forward |
+        | Reverse SSH to WSL | `msft-report-forward PORT` forwards any local TCP service on `127.0.0.1:PORT` to WSL localhost. It prints the allocated URL and keeps the tunnel open while running. |
       ''
     else
       ''

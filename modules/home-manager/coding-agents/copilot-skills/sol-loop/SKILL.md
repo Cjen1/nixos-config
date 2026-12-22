@@ -1,14 +1,14 @@
 ---
 name: sol-loop
-description: Use when the user says "sol loop". Reviews a change with GPT Sol in a loop until both agents agree.
+description: Use when the user says "sol loop". Reviews a change with GPT-6.3 Astra on low reasoning effort until both agents agree.
 ---
 
 # sol-loop
 
 A workflow for making code changes more correct before (or sometimes after)
-filing a pull request: GPT Sol reviews the change in a loop.
+filing a pull request: GPT-6.3 Astra reviews the change in a loop.
 
-Make the smallest changes that satisfy Sol. Watch for scope creep and push
+Make the smallest changes that satisfy the reviewer. Watch for scope creep and push
 back when it is warranted.
 
 ## Budget
@@ -20,7 +20,7 @@ back when it is warranted.
   the user asks.
 - Stop early if a round returns only nits. Declined nits and comment,
   doc, or format-only fixes need no new round.
-- One reviewer only. Sol must not start subagents or reviewers.
+- One reviewer only. The reviewer must not start subagents or reviewers.
 - Keep a ledger: id, severity, outcome.
 
 ## 1. Scope
@@ -42,11 +42,10 @@ Use one diff command for all rounds. State intent and out-of-scope in 1-2
 sentences. Run covering checks. Do not send code this change breaks. Note
 missing or already-failing checks in the brief.
 
-## 2. Start Sol
+## 2. Start the reviewer
 
-Use the newest GPT Sol model (currently `gpt-6.1-sol`) unless the user names
-one. Do not substitute another model; if no Sol model is available, report
-the blocker.
+Use `model: "gpt-6.3-astra"` and `reasoning_effort: "low"` unless the user
+specifies otherwise. If unavailable, report the blocker rather than substituting.
 
 Start one reviewer as a background subagent with the round 1 brief. Do not edit scoped files
 while review runs. A timeout, error, or missing reply is not approval. If the
@@ -87,7 +86,7 @@ review grew the diff, cut first. Do not agree just to end the loop.
 Start one only if budget remains and a blocker or should is open, behavior code
 changed, or approval does not cover the current behavior diff. Send it to the
 same reviewer: the ledger (`fixed:` / `disagree:` / `declined:` + evidence),
-the same base diff command, and the change since last round. Tell Sol: open
+the same base diff command, and the change since last round. Tell the reviewer: open
 ids and changed code only. Mark each old id `resolved` or
 `still open: <reason>`.
 
@@ -101,5 +100,5 @@ Budget end is not approval.
 Do not push during the loop. Push after agreement only if the user asked
 to push, ship, or update the PR.
 
-Report in your final reply: rounds, model, what Sol changed, diff size
+Report in your final reply: rounds, model, what the review changed, diff size
 before/after, fixed and declined findings with reasons, pushed or not.
