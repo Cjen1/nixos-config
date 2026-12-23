@@ -56,11 +56,11 @@
     "review-runes": {
       "flake": false,
       "locked": {
-        "lastModified": 1797971941,
-        "narHash": "sha256-qM+dnYJqtCQ3Rri1I8pPhPkNNctpk79P0Qe9kjLqeR4=",
+        "lastModified": 1798031797,
+        "narHash": "sha256-K76y27RRul3D+2RQ+toj8JM5xm4olkWOPXebaPTCZMw=",
         "ref": "refs/heads/main",
-        "rev": "e1006df399630f385f41f1c2567fbd393d2433f8",
-        "revCount": 66,
+        "rev": "b6cf8348e5a5d5a4b9c4af767308fb292fd0778a",
+        "revCount": 69,
         "type": "git",
         "url": "https://github.com/cjen1-msft/review-runes.git"
       },
