@@ -5,14 +5,6 @@
   ];
 
   virtualisation.arion.projects."audiomuse-ai".settings = {
-    services."audiomuse-redis".service = {
-      image = "redis:7-alpine";
-      restart = "unless-stopped";
-      volumes = [
-        "/data/audiomuse-ai/redis:/data"
-      ];
-    };
-
     services."audiomuse-postgres".service = {
       image = "postgres:15-alpine";
       restart = "unless-stopped";
@@ -32,7 +24,7 @@
     };
 
     services."audiomuse-flask".service = {
-      image = "ghcr.io/neptunehub/audiomuse-ai:3.1.1";
+      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.4";
       restart = "unless-stopped";
       env_file = [ config.age.secrets."audiomuse-jellyfin-token".path ];
       environment = {
@@ -45,7 +37,6 @@
         POSTGRES_PASSWORD = "audiomuse";
         POSTGRES_DB = "audiomusedb";
         POSTGRES_PORT = "5432";
-        REDIS_URL = "redis://audiomuse-redis:6379/0";
         AI_MODEL_PROVIDER = "NONE";
         TOP_N_CLUSTERING_PLAYLIST = "3";
         CLAP_ENABLED = "true";
@@ -57,11 +48,11 @@
       ];
       extra_hosts = ["host.docker.internal:host-gateway"];
       ports = ["127.0.0.1:8000:8000"];
-      depends_on = ["audiomuse-redis" "audiomuse-postgres"];
+      depends_on = ["audiomuse-postgres"];
     };
 
     services."audiomuse-worker".service = {
-      image = "ghcr.io/neptunehub/audiomuse-ai:3.1.1";
+      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.4";
       restart = "unless-stopped";
       env_file = [ config.age.secrets."audiomuse-jellyfin-token".path ];
       environment = {
@@ -74,7 +65,6 @@
         POSTGRES_PASSWORD = "audiomuse";
         POSTGRES_DB = "audiomusedb";
         POSTGRES_PORT = "5432";
-        REDIS_URL = "redis://audiomuse-redis:6379/0";
         AI_MODEL_PROVIDER = "NONE";
         TOP_N_CLUSTERING_PLAYLIST = "3";
         CLAP_ENABLED = "true";
@@ -85,7 +75,7 @@
         "/data/audiomuse-ai/plugins-worker:/app/plugin/installed"
       ];
       extra_hosts = ["host.docker.internal:host-gateway"];
-      depends_on = ["audiomuse-redis" "audiomuse-postgres"];
+      depends_on = ["audiomuse-postgres"];
     };
   };
 
