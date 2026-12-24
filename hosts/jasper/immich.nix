@@ -1,6 +1,6 @@
 {...}:
 let
-  version = "3.4.1";
+  version = "4.0.1";
 in
 {
   imports = [
