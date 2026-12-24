@@ -116,6 +116,7 @@
 
   environment.systemPackages = with pkgs; [
     beets
+    chromaprint # fpcalc, for beets' chroma plugin
     vim
     networkmanager
     pavucontrol
